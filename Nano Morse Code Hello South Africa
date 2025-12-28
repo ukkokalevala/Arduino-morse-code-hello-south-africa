@@ -1,0 +1,74 @@
+#include <Arduino.h>
+#include <ctype.h>
+
+#define LED_PIN 13
+#define BUZZER_PIN 8   // SAME pin as your working project
+
+const char* message = "HELLO SOUTH AFRICA";
+
+const char* morseTable[36] = {
+  ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..",
+  ".---", "-.-", ".-..", "--", "-.", "---", ".--.", "--.-", ".-.",
+  "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--..",
+  "-----", ".----", "..---", "...--", "....-", ".....", "-....",
+  "--...", "---..", "----."
+};
+
+void transmitMessage(const char* msg);
+const char* getMorse(char ch);
+void transmitSymbol(char symbol);
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  Serial.begin(9600);
+  delay(500);
+
+  Serial.println("Arduino Nano Morse Code (tone buzzer)");
+}
+
+void loop() {
+  transmitMessage(message);
+  Serial.println("Message complete.\n");
+  delay(5000);
+}
+
+void transmitMessage(const char* msg) {
+  for (int i = 0; msg[i] != '\0'; i++) {
+    char ch = toupper(msg[i]);
+
+    if (ch == ' ') {
+      delay(700); // word gap
+    } else {
+      const char* morse = getMorse(ch);
+      if (morse) {
+        Serial.print(ch);
+        Serial.print(" = ");
+        Serial.println(morse);
+
+        for (int j = 0; morse[j] != '\0'; j++) {
+          transmitSymbol(morse[j]);
+        }
+        delay(300); // letter gap
+      }
+    }
+  }
+}
+
+const char* getMorse(char ch) {
+  if (ch >= 'A' && ch <= 'Z') return morseTable[ch - 'A'];
+  if (ch >= '0' && ch <= '9') return morseTable[ch - '0' + 26];
+  return NULL;
+}
+
+void transmitSymbol(char symbol) {
+  int duration = (symbol == '.') ? 200 : 600;
+
+  digitalWrite(LED_PIN, HIGH);
+  tone(BUZZER_PIN, 1000);   // 🔊 THIS is the key
+  delay(duration);
+  noTone(BUZZER_PIN);
+  digitalWrite(LED_PIN, LOW);
+  delay(200);               // symbol gap
+}
